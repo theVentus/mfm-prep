@@ -747,14 +747,23 @@ function trkMerge(a,b){ if(!b) return a; const o={...b,...a, secs:Math.max(a.sec
   for(const [k,v] of Object.entries(a.q||{})){ const w=o.q[k]||{}; const newer=(v.ut||0)>=(w.ut||0)?v:w;
     o.q[k]={secs:Math.max(v.secs||0,w.secs||0), got:!!newer.got, unclear:!!newer.unclear, ut:Math.max(v.ut||0,w.ut||0)}; const tr=v.try||w.try; if(tr) o.q[k].try=tr; }
   return o; }
+/* server cool-off (30 Nov: Drive refused every save; retrying every 15 s kept the quota exhausted).
+   Shared with the portal through localStorage (same site). A refused save holds all saves 10 min, doubling to 60. */
+const HOLD="atelier:srvHold";
+function srvHeld(){ try{ const h=JSON.parse(localStorage.getItem(HOLD)||"null"); return !!(h&&h.until>Date.now()); }catch(e){ return false; } }
+function srvFail(){ try{ const base=600000, h=JSON.parse(localStorage.getItem(HOLD)||"null")||{}; const ms=Math.min(h.ms?h.ms*2:base, base*6);
+  localStorage.setItem(HOLD,JSON.stringify({until:Date.now()+ms,ms})); }catch(e){} }
+function srvOk(){ try{ localStorage.removeItem(HOLD); }catch(e){} }
+function postJSON(url,m){ return fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(m),keepalive:true})
+  .then(r=>r.json().catch(()=>null)).then(j=>{ if(j&&j.ok){ srvOk(); return true; } srvFail(); return false; }); }   // network errors reject: no hold
 async function trkServer(id){ const s=DATA.sync; if(!s) return null;
   try{ const j=await withTimeout(fetch(`${s.endpoint}?action=attempt&mockId=REV-${id}&key=${encodeURIComponent(s.key)}`).then(r=>r.json()),5000);
        return (j&&j.attempt&&j.attempt.snapshot&&j.attempt.snapshot.trk)||null; }catch(e){ return null; } }
-async function trkPush(fast){ const s=DATA&&DATA.sync; if(VIEWER||!s||!TRK.st||!TRK.dirty) return; TRK.dirty=false;
+async function trkPush(fast){ const s=DATA&&DATA.sync; if(VIEWER||!s||!TRK.st||!TRK.dirty||srvHeld()) return; TRK.dirty=false;
   if(!fast){ const id=TRK.id, srv=await trkServer(id); if(TRK.id===id&&TRK.st){ TRK.st=trkMerge(TRK.st,srv); trkSave(); } }   // keep reading done on the test's results screen
   const st=TRK.st; if(!st) return;
   const msg={kind:"snapshot",mockId:"REV-"+TRK.id,candidate:"Raina",attemptId:"review",rev:Date.now(),sentAt:Date.now(),key:s.key,data:{startedAt:st.first,trk:st}};
-  fetch(s.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(msg),keepalive:true}).catch(()=>{TRK.dirty=true;}); }
+  postJSON(s.endpoint,msg).then(ok=>{ if(!ok) TRK.dirty=true; }).catch(()=>{TRK.dirty=true;}); }
 function observeCards(){ if(!TRK.obs) return; TRK.obs.disconnect(); TRK.vis.clear(); document.querySelectorAll(".qcard[data-qid]").forEach(el=>TRK.obs.observe(el)); }
 function paintProgress(a){ const el=$("rvprog"); if(!el||!TRK.st) return; const st=TRK.st;
   const ids=a.questions.filter(q=>q.res!=="right"&&(!REV_ONLY||REV_ONLY.has(q.id))).map(q=>q.id), done=ids.filter(q=>qDone(st,q)).length, unc=ids.filter(q=>(st.q[q]||{}).unclear).length;
@@ -774,7 +783,7 @@ async function trkStart(a){ trkStop(); TRK.id=a.id; const gen=++TRK.gen, now=Dat
     const s=TRK.st; s.secs+=5; s.last=Date.now(); TRK.vis.forEach(q=>{ const cc=document.querySelector(`.qcard[data-qid="${q}"]`); if(cc&&cc.classList.contains("hide-ans")) return; const r=s.q[q]=s.q[q]||{secs:0}; r.secs=(r.secs||0)+5;
       const c=document.querySelector(`.qcard[data-qid="${q}"]`); if(c) c.classList.toggle("done",qDone(s,q)); });
     TRK.dirty=true; trkSave(); paintProgress(a); },5000);
-  TRK.push=setInterval(trkPush,120000); }
+  TRK.push=setInterval(trkPush,600000); }
 function trkStop(){ TRK.gen++; if(TRK.tick){ clearInterval(TRK.tick); TRK.live--; } clearInterval(TRK.push); TRK.tick=TRK.push=null; if(TRK.obs) TRK.obs.disconnect(); TRK.vis.clear(); if(TRK.st) trkPush(); TRK.st=null; TRK.id=null; }
 ["mousemove","scroll","keydown","touchstart","click"].forEach(e=>addEventListener(e,()=>{TRK.last=Date.now();},{passive:true}));
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") trkPush(); });
@@ -806,10 +815,10 @@ async function mntInit(){
 }
 async function mntSync(){ const a=await srvGet("MENTOR"); MNT.lastSync=Date.now();
   if(a&&a.snapshot&&a.snapshot.mnt){ MNT.st=mntMerge(MNT.st,a.snapshot.mnt); mntSave(); } }
-function mntPost(){ const s=DATA&&DATA.sync; if(VIEWER||!s||!MNT.st) return; const st=MNT.st;
+function mntPost(){ const s=DATA&&DATA.sync; if(VIEWER||!s||!MNT.st) return; if(srvHeld()){ MNT.dirty=true; return; } const st=MNT.st;
   const msg={kind:"snapshot",mockId:"MENTOR",candidate:"Raina",attemptId:"portal",rev:Date.now(),sentAt:Date.now(),key:s.key,data:{startedAt:st.first||Date.now(),mnt:st}};
-  fetch(s.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(msg),keepalive:true}).catch(()=>{MNT.dirty=true;}); }
-async function mntPush(force){ if(VIEWER||!DATA||!DATA.sync||!MNT.st||!(MNT.dirty||force)) return; MNT.dirty=false;
+  postJSON(s.endpoint,msg).then(ok=>{ if(!ok) MNT.dirty=true; }).catch(()=>{MNT.dirty=true;}); }
+async function mntPush(force){ if(VIEWER||!DATA||!DATA.sync||!MNT.st||!(MNT.dirty||force)||srvHeld()) return; MNT.dirty=false;
   await mntSync(); mntPost(); }        // merge the server's copy first, so another open device's progress is never undone
 async function submitted(testId,localOnly){
   const mid="MFM-"+testId, ls=(()=>{ try{ return JSON.parse(localStorage.getItem("mfm:"+mid+":state")||"null"); }catch(e){ return null; } })();
@@ -971,7 +980,7 @@ setInterval(()=>{ if(VIEWER||!MNT.doc||!MNT.st||document.visibilityState!=="visi
   let bump=false; for(const x of MNT.doc.steps){ if((x.done||{}).type==="open"&&location.hash===x.link&&!(MNT.st.steps[x.id]||{}).done){ const r=MNT.st.steps[x.id]=MNT.st.steps[x.id]||{}; r.openSecs=(r.openSecs||0)+5; bump=true; } }
   if(bump){ MNT.dirty=true; mntSave(); } },5000);
 setInterval(()=>{ if(MNT.doc&&$("mnt")&&document.visibilityState==="visible") mntEval(); },15000);
-setInterval(()=>mntPush(),120000);
+setInterval(()=>mntPush(),600000);
 setInterval(()=>{ if(MNT.doc&&document.visibilityState==="visible") mntRefreshDoc(); },600000);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"){ if(MNT.dirty) mntPost(); } else if(MNT.doc){ mntRefreshDoc(); if($("mnt")) mntEval(); } });
 addEventListener("pagehide",()=>{ if(MNT.dirty) mntPost(); });
