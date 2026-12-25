@@ -959,7 +959,7 @@ function mntRender(){
     ${(D.later||[]).length?`<div id="later"><span class="lbl">Coming up after</span><ul>${D.later.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
     ${st.noticeAck?"":`<div class="mnt-notice" id="mnt-notice"><span>${MNT_NOTICE}</span><button class="btn btn-ghost">Okay</button></div>`}
     ${VIEWER&&nextM?`<p class="mnt-target">Next target: <b>${nextM.target}</b> at Mock ${+nextM.id.slice(1)}${last?` · you: ${last.actual.total}`:""} <span class="fine">(mentor view only)</span></p>`:""}
-    ${VIEWER&&D.goal?`<details class="more" id="mnt-goal"><summary>The goal and milestones (mentor view only)</summary><p><b>Goal by Mock 20: ${D.goal.total}.</b> That's about what Delhi, Mumbai or Bengaluru has needed. About <b>${D.goal.seatLine}</b> has been enough for a top-7 campus.</p>
+    ${VIEWER&&D.goal?`<details class="more" id="mnt-goal"><summary>The goal and milestones (mentor view only)</summary><p><b>Goal by the final mock: ${D.goal.total}.</b> That's about what Delhi, Mumbai or Bengaluru has needed. About <b>${D.goal.seatLine}</b> has been enough for a top-7 campus.</p>
       <div class="mnt-ms" id="mnt-ms">${cps.map((c,i)=>`${i?'<span class="ln"></span>':""}<span class="m${c.actual?" hit":""}"><b>M${+c.id.slice(1)}</b><i></i>${c.actual?c.actual.total:c.target}</span>`).join("")}</div>
       <p class="fine">${esc(D.goal.why||"")}</p></details>`:""}`;
   renderSeason(); bindStartPick();
