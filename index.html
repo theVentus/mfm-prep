@@ -143,7 +143,7 @@ main{min-width:0}
 .mrow{display:grid;grid-template-columns:54px 1.4fr 1fr 1fr auto;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
 .mrow:last-child{border-bottom:0}
 .num{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:600 17px Newsreader,serif;background:var(--indigo-soft);color:var(--indigo)}
-.num.p2{background:var(--turmeric-soft);color:#8a5f00}.num.p3{background:var(--madder-soft);color:var(--madder)}
+.num.coach{background:#ece4f2;color:#5d4370}.sec-n{color:var(--muted);font-size:14px;margin:-6px 0 12px;max-width:70ch}.num.p2{background:var(--turmeric-soft);color:#8a5f00}.num.p3{background:var(--madder-soft);color:var(--madder)}
 .mrow .tt{font-weight:600}
 .mrow .ss{font-size:13px;color:var(--muted)}
 .mrow .act{display:flex;gap:8px;justify-content:flex-end;align-items:center}
@@ -158,6 +158,7 @@ main{min-width:0}
 .cell.past{color:#b7b2a6}
 .cell.mock{background:var(--indigo);color:#fff;font-weight:700}
 .cell.review{background:var(--turmeric-soft)}
+.cell.coach{background:#ece4f2;color:#5d4370;font-weight:600}
 .cell.rest{background:var(--sage-soft)}
 .cell.exam{background:var(--madder);color:#fff;font-weight:700}
 .cell.today{outline:2px solid var(--madder);outline-offset:1px}
@@ -549,6 +550,9 @@ R.mocks=()=>`<div class="toolbar">${[["all","All mocks"],["upcoming","Upcoming"]
    <div class="hide-m"><div class="tt" style="font-weight:500">${fmt(m.date,{weekday:"short",day:"numeric",month:"short"})}</div><div class="ss">150 Q · 180 min</div></div>
    <div class="hide-m">${m.result?`<div class="tt">${m.result.net.toFixed(2)} <span class="ss">/ 150</span></div><div class="ss">${m.result.correct} right · ${m.result.wrong} wrong</div>`:'<div class="ss">—</div>'}</div>
    <div class="act">${s.label?`<span class="tag ${s.k}">${s.label}</span>`:""}${act}</div></div>`.replace('<div class="mrow">',s.k==="next"?'<div class="mrow mrow-next">':'<div class="mrow">');}).join("")}</div>
+  ${(DATA.coaching||[]).length?`<h2 class="sec-h">Coaching mocks</h2><p class="sec-n">From your coaching classes. They have their own scores, so they never mix with your mock scores here.</p><div class="card list" id="coaching-list">${DATA.coaching.map(x=>{const ls=localState(x)||{};
+    const act=x.review?`<a class="btn btn-ghost" href="#review/${esc(x.id)}">Feedback</a>`:`<a class="btn btn-ghost" href="mocks/${esc(x.file)}">${ls.submitted?"Score and solutions":ls.startedAt?"Resume":"Start"}</a>`;
+    return `<div class="mrow"><div class="num coach">C${esc(x.paper)}</div><div><div class="tt">${esc(x.title)}</div><div class="ss">${esc(x.questions)} questions · ${esc(x.minutes)} min · ${x.review?`${esc(x.review.net)} / ${esc(x.review.sections.reduce((a,z)=>a+z.max,0))}`:x.date?"in your plan for "+fmt(x.date,{weekday:"short",day:"numeric",month:"short"}):"extra, if you have time"}</div></div><div class="hide-m"></div><div class="hide-m"></div><div class="act">${act}</div></div>`;}).join("")}</div>`:""}
   ${(DATA.practice||[]).length?`<h2 class="sec-h">Practice sets</h2><div class="card list" id="practice-list">${DATA.practice.map(x=>{const ls=localState(x)||{};
     const act=x.review?`<a class="btn btn-ghost" href="#review/${esc(x.id)}">Feedback</a>`:`<a class="btn btn-ghost" href="mocks/${esc(x.file)}">${ls.submitted?"Score and solutions":ls.startedAt?"Resume":"Start"}</a>`;
     return `<div class="mrow"><div class="num p2">${+x.id.slice(1)}</div><div><div class="tt">${esc(x.title)}</div><div class="ss">${esc(x.questions)} questions · ${esc(x.minutes)} min${x.review?` · ${esc(x.review.net)} / ${esc(x.review.sections.reduce((a,z)=>a+z.max,0))}`:""}</div></div><div class="hide-m"></div><div class="hide-m"></div><div class="act">${act}</div></div>`;}).join("")}</div>`:""}`;
@@ -558,13 +562,13 @@ H.mocks=()=>document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{mock
 
 R.schedule=()=>{
   const months=[[2026,10],[2026,11],[2027,0]], t=todayIST();
-  const kind=d=>{ if(d==="2027-01-10")return["exam","GAT"]; const m=DATA.mocks.find(x=>x.date===d); if(m)return["mock","M"+(+m.id.slice(1))];
+  const kind=d=>{ if(d==="2027-01-10")return["exam","GAT"]; const m=DATA.mocks.find(x=>x.date===d); if(m)return["mock","M"+(+m.id.slice(1))]; const c=(DATA.coaching||[]).find(x=>x.date===d); if(c)return["coach","C"+c.paper];
     if(DATA.mocks.find(x=>addDays(x.date,1)===d))return["review","review"]; if(d==="2027-01-08"||d==="2027-01-09")return["rest","rest"]; return["",""]; };
   return `<div class="card"><div class="cal-wrap">${months.map(([y,mo])=>{const first=new Date(Date.UTC(y,mo,1)); const days=new Date(Date.UTC(y,mo+1,0)).getUTCDate(); const lead=(first.getUTCDay()+6)%7;
     let cells=""; for(let i=0;i<lead;i++)cells+='<div class="cell empty"></div>';
     for(let d=1;d<=days;d++){const ds=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const [k,l]=kind(ds);cells+=`<div class="cell ${k} ${ds<t&&!k?"past":""} ${ds===t?"today":""}">${d}${l&&k!=="review"&&k!=="rest"?`<small>${l}</small>`:""}</div>`;}
     return `<div class="cal"><h4>${first.toLocaleDateString("en-IN",{month:"long",year:"numeric",timeZone:"UTC"})}</h4><div class="cal-g">${["M","T","W","T","F","S","S"].map(x=>`<div class="h">${x}</div>`).join("")}${cells}</div></div>`;}).join("")}</div>
-    <div class="legend"><span><i style="background:var(--indigo)"></i>Full mock</span><span><i style="background:var(--turmeric-soft)"></i>Review day</span><span><i style="background:var(--sage-soft)"></i>Rest</span><span><i style="background:var(--madder)"></i>Exam day</span><span><i style="outline:2px solid var(--madder);background:#fff"></i>Today</span></div></div>
+    <div class="legend"><span><i style="background:var(--indigo)"></i>Full mock</span><span><i style="background:var(--turmeric-soft)"></i>Review day</span>${(DATA.coaching||[]).length?`<span><i style="background:#ece4f2;outline:1px solid #7a5c8e"></i>Coaching paper (C) and review</span>`:""}<span><i style="background:var(--sage-soft)"></i>Rest</span><span><i style="background:var(--madder)"></i>Exam day</span><span><i style="outline:2px solid var(--madder);background:#fff"></i>Today</span></div></div>
   <div class="grid" style="margin-top:18px">${DATA.phases.map((p,i)=>`<div class="card span-4"><h3>Phase ${i+1}</h3><div class="serif" style="font-size:21px;margin-bottom:6px">${esc(p.name)}</div><div style="color:var(--muted);font-size:14px">${esc(p.blurb)}</div></div>`).join("")}</div>`;
 };
 
@@ -875,7 +879,7 @@ async function loadReview(id){ try{ if(!REV[id]){ const blob=await fetch(`data/r
 function latestOf(list){   // reviewedAt when known, else the end of the test's own day; ties go to the later entry
   const k=x=>x.reviewedAt||(x.date?Date.parse(x.date+"T23:59:59+05:30"):0); let best=null;
   list.forEach(x=>{ if(!best||k(x)>=k(best)) best=x; }); return best; }
-const latestReviewed=()=>latestOf([...(DATA.warmup&&DATA.warmup.review?[DATA.warmup]:[]),...(DATA.practice||[]).filter(x=>x.review),...DATA.mocks.filter(m=>m.result)]);   // with no dates at all, the last mock wins
+const latestReviewed=()=>latestOf([...(DATA.warmup&&DATA.warmup.review?[DATA.warmup]:[]),...(DATA.coaching||[]).filter(x=>x.review),...(DATA.practice||[]).filter(x=>x.review),...DATA.mocks.filter(m=>m.result)]);   // with no dates at all, the last mock wins
 const latestMock=()=>latestOf(DATA.mocks.filter(m=>m.result));
 const pctChange=(cur,prev)=>(typeof prev==="number"&&prev>0&&typeof cur==="number")?Math.round(100*(cur-prev)/prev):null;
 const SECMAX={CAEC:50,QA:20,ALA:25,GKCA:25,CS:30};

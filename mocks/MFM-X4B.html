@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIFT Entrance Examination – Computer Based Test</title>
+<style>
+:root{--blue:#2f6db5;--navy:#1d3f72;--grey:#dcdcdc;--line:#c9c9c9;--green:#3a9a3a;--red:#d63a2f;--purple:#6c3fa0;--orange:#f0812b;--txt:#222}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;color:var(--txt);font-size:14px;background:#fff}
+body.noselect{-webkit-user-select:none;user-select:none}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+/* header */
+.hdr{background:#fff;border-bottom:3px solid var(--blue);display:flex;align-items:center;justify-content:space-between;padding:6px 14px;height:62px}
+.hdr .brand{display:flex;align-items:center;gap:10px}
+.hdr .logo{width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px}
+.hdr .t1{font-weight:bold;font-size:16px;color:var(--navy)}
+.hdr .t2{font-size:12px;color:#555}
+.cand{display:flex;align-items:center;gap:10px}
+.cand .info{text-align:right;font-size:12px;line-height:1.5}
+.cand .info b{color:var(--navy)}
+.cam{width:72px;height:54px;background:#111;border:1px solid #999;position:relative;overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .rec{position:absolute;top:2px;left:3px;font-size:9px;color:#fff;background:rgba(200,0,0,.85);padding:0 3px;border-radius:2px}
+.cam .off{position:absolute;inset:0;color:#bbb;font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center}
+.timer{font-size:13px;margin-left:12px;padding:6px 10px;border:1px solid var(--line);background:#f7f7f7;white-space:nowrap}
+.timer b{font-size:16px;color:var(--navy)}
+.timer.low b{color:var(--red)}
+/* generic panels */
+.page{max-width:1000px;margin:20px auto;padding:0 16px}
+/* instant results */
+.rs-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.rs-tiles div{border:1px solid var(--line);padding:10px 12px;background:#f8fafd}
+.rs-tiles b{display:block;font-size:22px;color:var(--navy)}
+.rs-tiles span{font-size:12px;color:#555}
+.rs-f{margin:14px 0 8px;display:flex;gap:6px;flex-wrap:wrap}
+.rs-f button{border:1px solid var(--line);background:#fff;padding:8px 14px;font-size:14px;font-weight:bold;min-height:44px}
+.rs-back{margin:0 0 14px}.rs-back a{text-decoration:none;display:inline-block}details.rc{margin:16px 0;font-size:14px}details.rc summary{cursor:pointer;color:#555}
+.rq.hide-ans .rq-o{background:#fff!important;border-color:var(--line)!important}.rq.hide-ans .rq-o small,.rq.hide-ans .rq-s{display:none}.rq .reveal{margin-top:8px}
+.rq-s,.rq-t{max-width:72ch}.rq-s{white-space:pre-line}
+body.rs-on #dSum{display:none}
+@media(max-width:640px){#rsSec .rwl{display:none}.sum th,.sum td{padding:6px 4px;font-size:13px}}
+.rs-f button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.rq{border:1px solid var(--line);margin:10px 0;padding:12px 14px;background:#fff}
+.rq-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:#555;margin-bottom:6px}
+.rq-h .q{font-weight:bold;color:var(--navy);font-size:14px}
+.rq-h .r{margin-left:auto;font-weight:bold;padding:2px 8px;border-radius:2px;color:#fff}
+.r-right{background:var(--green)} .r-wrong{background:var(--red)} .r-left{background:#8a8a8a}
+.rq-t{white-space:pre-wrap;line-height:1.55;margin-bottom:8px}
+.rq-o{padding:5px 8px;margin:3px 0;border:1px solid #e3e3e3;border-radius:2px}
+.rq-o.key{background:#e5f4e5;border-color:var(--green);font-weight:bold}
+.rq-o.bad{background:#fde2e0;border-color:var(--red)}
+.rq-o small{float:right;font-weight:bold}
+.rq-s{margin-top:10px;padding:10px 12px;background:#fff8e1;border-left:4px solid #e0a800;line-height:1.6}
+.rq-s .lbl{display:block;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#8a6500;margin-bottom:4px}
+.rq-p{margin:16px 0 6px;padding:10px 12px;background:#f3f6fb;border:1px solid var(--line);white-space:pre-wrap;line-height:1.55;font-size:13px}
+.rs-sec{font-size:12px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin:18px 0 4px}
+@media(max-width:640px){.rs-tiles{grid-template-columns:repeat(2,1fr)}}
+.box{border:1px solid var(--line);padding:18px 22px;background:#fff}
+.box h2{margin:0 0 12px;font-size:18px;color:var(--navy)}
+.btn{border:1px solid #999;background:#fff;padding:8px 14px;font-size:13px;font-weight:bold;border-radius:2px}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.orange{background:var(--orange);color:#fff;border-color:var(--orange)}
+.btn.blue{background:#3b7dd8;color:#fff;border-color:#3b7dd8}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{color:var(--red);font-weight:bold;margin-top:8px}
+.ok{color:var(--green);font-weight:bold}
+.warnbar{background:#fff3cd;border:1px solid #e0c46c;padding:8px 12px;margin:8px 0;font-size:13px}
+.dangerbar{background:#fde2e0;border:1px solid var(--red);padding:8px 12px;margin:8px 0;font-size:13px;color:#7a1d16;font-weight:bold}
+input[type=text]{padding:8px;font-size:15px;border:1px solid #999;width:260px;letter-spacing:2px;text-transform:uppercase}
+table.sum{border-collapse:collapse;width:100%;margin:10px 0}
+table.sum th,table.sum td{border:1px solid var(--line);padding:6px 8px;text-align:center;font-size:13px}
+table.sum th{background:#eef3fa}
+/* exam layout */
+#exam{display:flex;flex-direction:column;height:100vh}
+.secbar{display:flex;align-items:center;gap:4px;padding:4px 10px;background:#eef3fa;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.secbar .lbl{font-weight:bold;margin-right:6px;font-size:12px}
+.sectab{border:1px solid var(--line);background:#fff;padding:5px 10px;font-size:12px}
+.sectab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.main{flex:1;display:flex;min-height:0}
+.qarea{flex:1;display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line)}
+.qhead{display:flex;justify-content:space-between;padding:6px 12px;border-bottom:1px solid var(--line);font-size:13px;background:#fafafa}
+.qhead b{font-size:15px}
+.qbody{flex:1;display:flex;min-height:0}
+.passage{flex:1;overflow:auto;padding:12px 16px;border-right:1px solid var(--line);line-height:1.6;font-size:14px}
+.question{flex:1;overflow:auto;padding:12px 16px;line-height:1.6;font-size:15px}
+.question .stem{margin-bottom:14px;white-space:pre-wrap}
+.passage .ptext{white-space:pre-wrap}
+.opt{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;margin:2px 0;border-radius:2px}
+.opt:hover{background:#f3f7fd}
+.opt input{margin-top:5px;transform:scale(1.15)}
+.opt label{cursor:pointer;flex:1;white-space:pre-wrap}
+.fig{display:inline-block;vertical-align:middle;margin:6px 4px}
+.qfoot{border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;background:#fafafa}
+.qfoot .row{display:flex;gap:8px;flex-wrap:wrap}
+.side{width:300px;display:flex;flex-direction:column;min-height:0;background:#fff}
+.legend{padding:8px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px}
+.legend div{display:flex;align-items:center;gap:6px}
+.pal{flex:1;overflow:auto;padding:8px}
+.pal h4{margin:4px 0 8px;font-size:13px;background:var(--blue);color:#fff;padding:5px 8px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.qb{height:36px;border:1px solid #999;background:#e5e5e5;font-weight:bold;font-size:13px;position:relative;border-radius:3px}
+.st-na{background:var(--red);color:#fff;border-color:#a12a22;border-radius:0 0 14px 14px}
+.st-a{background:var(--green);color:#fff;border-color:#2b742b;border-radius:14px 14px 0 0}
+.st-mr{background:var(--purple);color:#fff;border-color:#4e2c75;border-radius:50%}
+.st-amr{background:var(--purple);color:#fff;border-color:#4e2c75;border-radius:50%}
+.st-amr::after{content:"";position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid #fff}
+.qb.cur{outline:3px solid #f5c518;outline-offset:1px}
+.sw{width:26px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:11px;border:1px solid #999;position:relative;flex:none}
+.side .subm{padding:10px;border-top:1px solid var(--line);text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{background:#fff;max-width:760px;width:92%;padding:18px 22px;border-top:4px solid var(--blue);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 10px;color:var(--navy)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;font-size:13px;z-index:60;border-radius:3px}
+textarea.code{width:100%;height:110px;font-family:monospace;font-size:11px}
+ol.ins li{margin:6px 0;line-height:1.5}
+.savebanner{position:fixed;top:0;left:0;right:0;z-index:70}
+</style>
+</head>
+<body class="noselect">
+<div class="hdr">
+  <div class="brand"><div class="logo">NIFT</div><div><div class="t1" id="hTitle">NIFT Entrance Examination</div><div class="t2" id="hSub">General Ability Test (GAT) – Computer Based Test</div></div></div>
+  <div class="cand">
+    <div class="info">Candidate Name : <b id="hName"></b><br>Exam Name : <b id="hExam"></b><br>Subject : <b>GAT</b></div>
+    <div class="cam" id="camBox"><video id="camVid" autoplay muted playsinline></video><span class="rec hidden" id="camRec">● LIVE</span><div class="off" id="camOff">Camera<br>off</div></div>
+    <div class="timer hidden" id="timerBox">Time Left : <b id="timer">--:--:--</b></div>
+  </div>
+</div>
+<div id="saveBanner" class="savebanner hidden"><div class="dangerbar" style="margin:0">Your progress could NOT be saved on this device. Do not close or refresh this window. Inform the invigilator.</div></div>
+
+<!-- SCREEN: blocked -->
+<div id="scrBlocked" class="page hidden"><div class="box"><h2>This test cannot start on this browser</h2><div id="blockedMsg" class="dangerbar"></div><p>Open this test in <b>Google Chrome</b> (normal window, not Incognito/Private) and try again.</p></div></div>
+
+<!-- SCREEN: login -->
+<div id="scrLogin" class="page hidden"><div class="box">
+  <h2>Candidate Login</h2>
+  <p>Mock: <b id="lMock"></b></p>
+  <p>Enter the <b>Test Start Code</b> given to you by the invigilator. The question paper unlocks only with this code.</p>
+  <input type="text" id="codeIn" autocomplete="off" spellcheck="false" placeholder="START CODE">
+  <button class="btn primary" id="codeBtn">Sign In</button>
+  <div class="err hidden" id="codeErr"></div>
+  <div class="hidden" id="codeWait" style="margin-top:8px;color:#555">Verifying your code and checking for an existing attempt… (this can take a few seconds)</div>
+  <div class="warnbar" id="insCam" style="margin-top:16px">Your camera and microphone will be switched on for proctoring during the test. Full-screen mode is mandatory; every exit from full screen and every switch to another tab or window is recorded.</div>
+</div></div>
+
+<!-- SCREEN: instructions -->
+<div id="scrIns" class="page hidden"><div class="box">
+  <h2>General Instructions</h2>
+  <ol class="ins">
+    <li>Total duration of the examination is <b id="iDur"></b> minutes. The clock is set at the server; the countdown timer at the top right shows the time remaining. When the timer reaches zero, the examination ends by itself. You need not submit your paper.</li>
+    <li>The paper has <b id="iTotal"></b> questions in the following sections. You may move freely between sections and questions within the total time.<table class="sum" id="iSecs"></table></li>
+    <li>Marking scheme: <b>+1</b> for every correct answer, <b>−0.25</b> for every incorrect answer, <b>0</b> for a question not answered.</li>
+    <li>The Question Palette on the right shows the status of each question using the symbols below:
+      <div class="legend" style="border:0;grid-template-columns:1fr">
+        <div><span class="sw">1</span> You have not visited the question yet.</div>
+        <div><span class="sw st-na">2</span> You have not answered the question.</div>
+        <div><span class="sw st-a">3</span> You have answered the question.</div>
+        <div><span class="sw st-mr">4</span> You have NOT answered the question, but have marked it for review.</div>
+        <div><span class="sw st-amr">5</span> You have answered the question and marked it for review. This answer <b>will be considered</b> for evaluation.</div>
+      </div></li>
+    <li>To answer: click an option, then click <b>SAVE &amp; NEXT</b>. If you move to another question without saving, your choice is <b>not saved</b>.</li>
+    <li><b>SAVE &amp; MARK FOR REVIEW</b> saves your answer and marks it for review. <b>MARK FOR REVIEW &amp; NEXT</b> marks the question for review without saving a new choice. <b>CLEAR</b> removes your saved answer.</li>
+    <li>Your responses are saved continuously. If the system closes unexpectedly, reopen the test: you will resume where you left off, and the timer will have kept running.</li>
+    <li id="insCam2">Camera and microphone stay on throughout. Exiting full screen or switching tabs/windows is recorded with time.</li>
+  </ol>
+  <div id="camStatus" class="warnbar">Checking camera and microphone…</div>
+  <label><input type="checkbox" id="agree"> I have read and understood the instructions. I agree that I will not use any unfair means during the examination.</label>
+  <div style="margin-top:14px"><button class="btn primary" id="beginBtn" disabled>I am ready to begin</button></div>
+</div></div>
+
+<!-- SCREEN: resume -->
+<div id="scrResume" class="page hidden"><div class="box">
+  <h2>Resume your test</h2>
+  <p>Your previous session for <b id="rMock"></b> was interrupted. All saved responses are intact. The timer kept running while the test was closed.</p>
+  <p>Time remaining: <b id="rLeft"></b></p>
+  <button class="btn primary" id="resumeBtn">Resume test</button>
+</div></div>
+
+<!-- SCREEN: exam -->
+<div id="exam" class="hidden">
+  <div class="secbar"><span class="lbl">Sections</span><span id="secTabs"></span></div>
+  <div class="main">
+    <div class="qarea">
+      <div class="qhead"><span><b id="qNo"></b> <span id="qSec" style="color:#666"></span></span><span>Marks: +1 / −0.25</span></div>
+      <div class="qbody"><div class="passage hidden" id="passage"></div><div class="question" id="question"></div></div>
+      <div class="qfoot">
+        <div class="row">
+          <button class="btn green" id="bSaveNext">SAVE &amp; NEXT</button>
+          <button class="btn" id="bClear">CLEAR</button>
+          <button class="btn orange" id="bSaveMark">SAVE &amp; MARK FOR REVIEW</button>
+          <button class="btn blue" id="bMarkNext">MARK FOR REVIEW &amp; NEXT</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="bBack">&lt;&lt; BACK</button>
+          <button class="btn" id="bNext">NEXT &gt;&gt;</button>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="legend" id="legend"></div>
+      <div class="pal"><h4 id="palTitle"></h4><div class="grid" id="grid"></div></div>
+      <div class="subm"><button class="btn green" id="bSubmit" style="width:100%">SUBMIT</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: done -->
+<div id="scrDone" class="page hidden"><div class="box">
+  <p class="rs-back"><a class="btn primary" id="rsBack" href="../index.html#overview">Back to your plan →</a></p>
+  <h2>Your responses have been submitted</h2>
+  <p id="dWhy"></p>
+  <table class="sum" id="dSum"></table>
+  <div id="upStatus" class="warnbar hidden"></div>
+  <div id="rsBox" class="hidden"><h2 style="margin-top:18px">Your score</h2><div class="rs-tiles" id="rsTiles"></div>
+    <table class="sum" id="rsSec"></table>
+    <p style="font-size:13px;color:#555">+1 for a right answer, −0.25 for a wrong one, 0 if left.<span id="rsMockNote"> Your full feedback appears on the portal within about 15 minutes.</span></p>
+    <h2 style="margin-top:18px">Answer key and full solutions</h2><div class="rs-f" id="rsF"></div><div id="rsList"></div></div>
+  <p id="rsNone" class="hidden" style="font-size:13px;color:#555">The answer key and solutions open with your start code, which this browser doesn't have. They'll be on your feedback page in the portal.</p>
+  <p class="rs-back"><a class="btn primary" href="../index.html#overview">Back to your plan →</a></p>
+  <details class="rc"><summary>Trouble sending your results?</summary>
+  <p><b>Send your results to your mentor.</b> A results file has been downloaded. If you cannot find it, click the button below, or copy the results code and send it.</p>
+  <button class="btn primary" id="dlBtn">Download results file again</button>
+  <button class="btn" id="copyBtn">Copy results code</button>
+  <p style="font-size:12px;color:#666">Results code:</p>
+  <textarea class="code" id="codeOut" readonly></textarea>
+  </details>
+  <p id="practiceBox" class="hidden"><button class="btn primary" id="retakeBtn">Retake this practice test</button></p>
+</div></div>
+
+<div id="ovl" class="overlay hidden"><div class="modal" id="ovlBody"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+"use strict";
+const MOCK = {"mockId": "MFM-X4B", "title": "Coaching Mock 4, Part 2: Reasoning and Case study", "durationMin": 80, "candidate": "Raina", "sections": [{"id": "ALA", "name": "Analytical and Logical Ability", "part": "Sec A"}, {"id": "CS", "name": "Case Study", "part": "Sec B"}], "secOf": {"X4B-A01": "ALA", "X4B-A02": "ALA", "X4B-A03": "ALA", "X4B-A04": "ALA", "X4B-A05": "ALA", "X4B-A06": "ALA", "X4B-A07": "ALA", "X4B-A08": "ALA", "X4B-A09": "ALA", "X4B-A10": "ALA", "X4B-A11": "ALA", "X4B-A12": "ALA", "X4B-A13": "ALA", "X4B-A14": "ALA", "X4B-A15": "ALA", "X4B-A16": "ALA", "X4B-A17": "ALA", "X4B-A18": "ALA", "X4B-A19": "ALA", "X4B-A20": "ALA", "X4B-A21": "ALA", "X4B-A22": "ALA", "X4B-A23": "ALA", "X4B-A24": "ALA", "X4B-A25": "ALA", "X4B-K01": "CS", "X4B-K02": "CS", "X4B-K03": "CS", "X4B-K04": "CS", "X4B-K05": "CS", "X4B-K06": "CS", "X4B-K07": "CS", "X4B-K08": "CS", "X4B-K09": "CS", "X4B-K10": "CS", "X4B-K11": "CS", "X4B-K12": "CS", "X4B-K13": "CS", "X4B-K14": "CS", "X4B-K15": "CS", "X4B-K16": "CS", "X4B-K17": "CS", "X4B-K18": "CS", "X4B-K19": "CS", "X4B-K20": "CS", "X4B-K21": "CS", "X4B-K22": "CS", "X4B-K23": "CS", "X4B-K24": "CS", "X4B-K25": "CS", "X4B-K26": "CS", "X4B-K27": "CS", "X4B-K28": "CS", "X4B-K29": "CS", "X4B-K30": "CS"}, "endpoint": "https://script.google.com/macros/s/AKfycby6ANR4jyen5qqs67UZ2db-G8LG1HEEL5JXi-9QLwkLcy9_olGSinf31fN8Vdu6vPE/exec", "syncKey": "pj4ASDY_GvyQ-7xq1534QBXY", "swPath": "../sw.js", "autoCode": "X4B-7E4P", "light": true, "lightName": "Coaching mock", "salt": "NPoPIt5Y97qoO5MeeM9PIA==", "iv": "AzjfL8dlLOYxGpAM", "ct": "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", "iter": 200000, "sol": {"salt": "/uOIpI+337XDnh8vnHlbCQ==", "iv": "D7XCcEZforjQvPT2", "ct": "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", "iter": 200000}};
+const ENGINE_VERSION = "1.0.0";
+const $ = id => document.getElementById(id);
+const KEY = MOCK ? "mfm:" + MOCK.mockId + ":state" : "mfm:none";
+const STATUS = {NV:"nv", NA:"na", A:"a", MR:"mr", AMR:"amr"};
+let S = null;            // persistent state
+let P = null;            // decrypted paper {passages, items}
+let order = [];          // item ids in display order
+let pending = null;      // unsaved radio selection for current question
+let lastTick = 0;
+let mediaStream = null;
+let finalizing = false;
+
+/* ---------- utils ---------- */
+const b64ToBytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const bytesToB64 = b => { let s=""; const a=new Uint8Array(b); for (let i=0;i<a.length;i+=0x8000) s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); return btoa(s); };
+const now = () => Date.now();
+const fmt = ms => { ms=Math.max(0,ms); const s=Math.floor(ms/1000); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return [h,m,x].map(v=>String(v).padStart(2,"0")).join(":"); };
+const normCode = c => (c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : bytesToB64(crypto.getRandomValues(new Uint8Array(16))));
+function show(id){ for (const s of ["scrBlocked","scrLogin","scrIns","scrResume","exam","scrDone"]) $(s).classList.toggle("hidden", s!==id); if (id==="exam") fitExam(); }
+function fitExam(){ const e=$("exam"); if (e.classList.contains("hidden")) return; e.style.height = Math.max(420, innerHeight - e.getBoundingClientRect().top - scrollY) + "px"; }
+addEventListener("resize", fitExam);
+function toast(msg, ms=3500){ const t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(toast._h); toast._h=setTimeout(()=>t.classList.add("hidden"), ms); }
+function modal(html){ $("ovlBody").innerHTML=html; $("ovl").classList.remove("hidden"); }
+function closeModal(){ $("ovl").classList.add("hidden"); }
+
+/* ---------- storage ---------- */
+function storageWorks(){
+  try { const k="mfm:__probe__"; localStorage.setItem(k,"1"); const ok=localStorage.getItem(k)==="1"; localStorage.removeItem(k); return ok; } catch(e){ return false; }
+}
+function load(){ try { const r=localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
+function persist(){
+  if (!S) return true;
+  S.rev = (S.rev||0) + 1;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); $("saveBanner").classList.add("hidden"); return true; }
+  catch(e){ $("saveBanner").classList.remove("hidden"); return false; }
+}
+function ev(e, extra){ if (!S) return; const o={t: now()-S.startedAt, e}; if (extra) Object.assign(o, extra); S.events.push(o); }
+
+/* ---------- crypto ---------- */
+async function decryptPaper(code){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey("raw", enc.encode(normCode(code)), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64ToBytes(MOCK.salt), iterations:MOCK.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64ToBytes(MOCK.iv)}, key, b64ToBytes(MOCK.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function sha256hex(str){ const d=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+async function gzipB64(str){
+  if (typeof CompressionStream === "undefined") return "RAW:" + bytesToB64(new TextEncoder().encode(str));
+  const cs = new Blob([str]).stream().pipeThrough(new CompressionStream("gzip"));
+  return "GZ:" + bytesToB64(await new Response(cs).arrayBuffer());
+}
+
+/* ---------- media / proctor ---------- */
+async function startMedia(){
+  if (MOCK.light){ if (S) S.proctor.camera="off (practice)"; camUI(false,(MOCK.lightName||"Practice set")+": no camera needed. It's timed like the real test."); $("camStatus").className="warnbar ok"; return; }
+  const pr = S ? S.proctor : (startMedia.pre = startMedia.pre || {});
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ pr.camera="unavailable"; pr.mic="unavailable"; return camUI(false,"Camera not available on this browser. The test can continue; this is recorded."); }
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({video:{width:320,height:240}, audio:true});
+    pr.camera="granted"; pr.mic="granted";
+    $("camVid").srcObject = mediaStream;
+    camUI(true,"Camera and microphone are ON. Proctoring is active.");
+  } catch(e){
+    try { mediaStream = await navigator.mediaDevices.getUserMedia({video:true}); pr.camera="granted"; pr.mic="denied"; $("camVid").srcObject=mediaStream; camUI(true,"Camera ON, microphone OFF. This is recorded."); }
+    catch(e2){ pr.camera="denied"; pr.mic="denied"; camUI(false,"Camera/microphone permission was denied. The test can continue; this is recorded."); }
+  }
+}
+function camUI(on, msg){ $("camOff").classList.toggle("hidden", on); $("camRec").classList.toggle("hidden", !on); $("camStatus").textContent = msg; $("camStatus").className = on ? "warnbar ok" : "dangerbar"; }
+function enterFS(){ const el=document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(()=>{}); }
+document.addEventListener("fullscreenchange", () => {
+  if (!S || S.submitted || $("exam").classList.contains("hidden")) return;
+  if (MOCK.light) return;
+  if (!document.fullscreenElement){ S.proctor.fsExits++; ev("fs_exit"); persist();
+    modal('<h3>You have exited full-screen mode</h3><p>This has been recorded ('+S.proctor.fsExits+' time(s)). Return to full screen to continue your test. The timer is still running.</p><button class="btn primary" id="fsBack">Return to full screen</button>');
+    $("fsBack").onclick = () => { closeModal(); enterFS(); };
+  } else { ev("fs_enter"); persist(); }
+});
+document.addEventListener("visibilitychange", () => {
+  if (!S || S.submitted || $("exam").classList.contains("hidden")) return;
+  if (document.hidden){ accrue(); S.proctor.tabSwitches++; ev("tab_hidden"); persist(); }
+  else { lastTick = now(); ev("tab_visible"); persist(); if (!MOCK.light) toast("Switching away from the test window has been recorded ("+S.proctor.tabSwitches+")."); }
+});
+window.addEventListener("blur", () => { if (S && !S.submitted && !$("exam").classList.contains("hidden")){ S.proctor.blurs=(S.proctor.blurs||0)+1; ev("blur"); persist(); } });
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("copy", e => e.preventDefault());
+window.addEventListener("pagehide", () => { if (S && !S.submitted && P && S.startedAt){ accrue(); persist(); } });
+
+/* ---------- paper / navigation ---------- */
+function item(i){ return P.items[i]; }
+function secOf(i){ return item(i).section; }
+function secStart(secId){ return order.findIndex(i => secOf(i)===secId); }
+function accrue(){
+  if (!S || S.submitted || document.hidden || !P || !S.startedAt || !lastTick) { lastTick = now(); return; }
+  const t = now(); const id = item(S.cur).id; S.tq[id] = (S.tq[id]||0) + Math.max(0, t-lastTick); lastTick = t;
+}
+function go(idx, reason){
+  accrue();
+  if (pending !== null && pending !== S.ans[item(S.cur).id]) ev("unsaved_choice_lost", {q:item(S.cur).id, v:pending});
+  pending = null;
+  idx = Math.max(0, Math.min(P.items.length-1, idx));
+  S.cur = idx;
+  const id = item(idx).id;
+  if (S.st[id] === STATUS.NV || !S.st[id]) S.st[id] = STATUS.NA;
+  ev("view", {q:id, via:reason||"nav"});
+  persist(); render(); snap();
+}
+function render(){
+  const it = item(S.cur), id = it.id;
+  const sec = MOCK.sections.find(s=>s.id===it.section);
+  $("qNo").textContent = "Question No. " + (S.cur+1);
+  $("qSec").textContent = "| " + sec.name;
+  const pv = $("passage");
+  if (it.passageId && P.passages[it.passageId]){ const p=P.passages[it.passageId]; pv.innerHTML = (p.title?'<b>'+p.title+'</b><br>':'') + '<div class="ptext">'+p.text+'</div>'; pv.classList.remove("hidden"); }
+  else { pv.classList.add("hidden"); pv.innerHTML=""; }
+  const chosen = pending !== null ? pending : (S.ans[id] ?? null);
+  let h = '<div class="stem">'+it.text+'</div>';
+  it.options.forEach((o,k) => { h += '<div class="opt"><input type="radio" name="opt" id="o'+k+'" value="'+k+'"'+(chosen===k?' checked':'')+'><label for="o'+k+'">'+(k+1)+'. '+o+'</label></div>'; });
+  $("question").innerHTML = h;
+  $("question").scrollTop = 0; pv.scrollTop = 0;
+  document.querySelectorAll('input[name=opt]').forEach(r => r.onchange = () => { pending = +r.value; ev("select",{q:id,v:pending}); });
+  // tabs
+  $("secTabs").innerHTML = MOCK.sections.map(s => '<button class="sectab'+(s.id===it.section?' active':'')+'" data-s="'+s.id+'">'+s.name+(s.part?' ('+s.part+')':'')+'</button>').join(" ");
+  document.querySelectorAll(".sectab").forEach(b => b.onclick = () => go(secStart(b.dataset.s), "section_tab"));
+  renderPalette(it.section);
+  $("bBack").disabled = S.cur===0;
+}
+function counts(filterSec){
+  const c={nv:0,na:0,a:0,mr:0,amr:0};
+  P.items.forEach(it => { if (!filterSec || it.section===filterSec) c[S.st[it.id]||"nv"]++; });
+  return c;
+}
+function renderPalette(secId){
+  const c = counts(secId);
+  $("legend").innerHTML =
+    '<div><span class="sw st-a">'+c.a+'</span>Answered</div><div><span class="sw st-na">'+c.na+'</span>Not Answered</div>'+
+    '<div><span class="sw">'+c.nv+'</span>Not Visited</div><div><span class="sw st-mr">'+c.mr+'</span>Marked for Review</div>'+
+    '<div style="grid-column:1/3"><span class="sw st-amr">'+c.amr+'</span>Answered &amp; Marked for Review (will be considered for evaluation)</div>';
+  const sec = MOCK.sections.find(s=>s.id===secId);
+  $("palTitle").textContent = sec.name;
+  let h="";
+  P.items.forEach((it,i) => { if (it.section!==secId) return; const st=S.st[it.id]||"nv"; h += '<button class="qb '+(st==="nv"?"":"st-"+st)+(i===S.cur?" cur":"")+'" data-i="'+i+'">'+(i+1)+'</button>'; });
+  $("grid").innerHTML = h;
+  document.querySelectorAll(".qb").forEach(b => b.onclick = () => go(+b.dataset.i, "palette"));
+}
+function act(kind){
+  const id = item(S.cur).id;
+  const sel = pending !== null ? pending : (S.ans[id] ?? null);
+  if (kind==="saveNext"){
+    if (pending !== null){ S.ans[id]=pending; S.st[id]=STATUS.A; ev("save",{q:id,v:pending}); }
+    else if (S.ans[id]!=null){ S.st[id] = STATUS.A; }
+    else { S.st[id]=STATUS.NA; }
+    pending=null; return go(S.cur+1, "save_next");
+  }
+  if (kind==="saveMark"){
+    if (sel===null){ toast("Please choose an option before using SAVE & MARK FOR REVIEW."); return; }
+    S.ans[id]=sel; S.st[id]=STATUS.AMR; ev("save_mark",{q:id,v:sel}); pending=null; return go(S.cur+1, "save_mark");
+  }
+  if (kind==="markNext"){
+    S.st[id] = (S.ans[id]!=null) ? STATUS.AMR : STATUS.MR; ev("mark",{q:id}); return go(S.cur+1, "mark_next");
+  }
+  if (kind==="clear"){
+    delete S.ans[id]; pending=null; S.st[id]=STATUS.NA; ev("clear",{q:id}); persist(); snap(); return render();
+  }
+}
+
+/* ---------- timer ---------- */
+let timerH = null;
+function tick(){
+  if (!S || S.submitted) return;
+  const left = S.endAt - now();
+  $("timer").textContent = fmt(left);
+  $("timerBox").classList.toggle("low", left < 5*60*1000);
+  accrue();
+  if (left <= 0){ finalize("timeout"); return; }
+  if (!tick.n || now()-tick.n > 5000){ tick.n = now(); persist(); }
+}
+function startTimer(){ $("timerBox").classList.remove("hidden"); clearInterval(timerH); timerH = setInterval(tick, 500); tick(); }
+
+/* ---------- submit ---------- */
+function submitDialog(){
+  let rows = '<tr><th>Section</th><th>No. of Questions</th><th>Answered</th><th>Not Answered</th><th>Marked for Review</th><th>Answered &amp; Marked for Review</th><th>Not Visited</th></tr>';
+  MOCK.sections.forEach(s => { const c=counts(s.id); const n=P.items.filter(it=>it.section===s.id).length; rows += '<tr><td style="text-align:left">'+s.name+'</td><td>'+n+'</td><td>'+c.a+'</td><td>'+c.na+'</td><td>'+c.mr+'</td><td>'+c.amr+'</td><td>'+c.nv+'</td></tr>'; });
+  modal('<h3>Exam Summary</h3><table class="sum">'+rows+'</table><p><b>Are you sure you want to submit for final marking?</b> No changes will be allowed after submission.</p><button class="btn green" id="subYes">Yes, Submit</button> <button class="btn" id="subNo">No, go back</button>');
+  $("subNo").onclick = closeModal;
+  $("subYes").onclick = () => { $("subYes").disabled = true; closeModal(); finalize("manual"); };
+}
+async function finalize(reason){
+  if (finalizing || (S && S.submitted)) return;
+  finalizing = true;
+  clearInterval(timerH);
+  if (P) accrue();
+  if (pending !== null) ev("unsaved_choice_lost", {q:item(S.cur).id, v:pending});
+  pending = null;
+  S.submitted = true; S.submitReason = reason; S.submittedAt = now();
+  ev("submit", {reason});
+  const body = {
+    kind:"mfm-results", engineVersion:ENGINE_VERSION, mockId:MOCK.mockId, candidate:MOCK.candidate, attemptId:S.attemptId,
+    startedAt:S.startedAt, endAt:S.endAt, submittedAt:S.submittedAt, submitReason:reason,
+    answers:S.ans, status:S.st, timePerQ:S.tq, proctor:S.proctor, resumes:S.resumes, events:S.events,
+    userAgent:navigator.userAgent, order: P ? P.items.map(i=>i.id) : []
+  };
+  const json = JSON.stringify(body);
+  body.checksum = await sha256hex(json);
+  S.results = body;
+  S.resultsCode = await gzipB64(JSON.stringify(body));
+  persist();
+  if (mediaStream) mediaStream.getTracks().forEach(t=>t.stop());
+  if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  upload("final", body);
+  showDone(true);
+}
+function downloadResults(){
+  try {
+    const blob = new Blob([JSON.stringify(S.results, null, 1)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "MFM_" + MOCK.mockId + "_results_" + new Date(S.submittedAt).toISOString().slice(0,10) + ".json";
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    ev("download"); persist();
+  } catch(e){ toast("Download failed. Please copy the results code instead."); }
+}
+async function decryptSol(code){
+  const enc = new TextEncoder(), X = MOCK.sol;
+  const base = await crypto.subtle.importKey("raw", enc.encode(normCode(code) + "|SOL"), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64ToBytes(X.salt), iterations:X.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64ToBytes(X.iv)}, key, b64ToBytes(X.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+let RSF = "all", RSF_SET = false;
+async function showResults(){
+  if (!MOCK.sol) return;
+  let K = null;
+  try { if (S.code){ if (!P) P = await decryptPaper(S.code); K = await decryptSol(S.code); } } catch(e){ K = null; }
+  if (!K || !P){ $("rsNone").classList.remove("hidden"); return; }
+  const esc2 = t => String(t).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const qs = P.items.map((it, i) => { const a = S.ans[it.id]; const k = K.key[it.id];
+    return {n:i+1, it, a, k, res: a==null ? "left" : (a===k ? "right" : "wrong"), secs: Math.round((S.tq[it.id]||0)/1000)}; });
+  const C = qs.filter(q=>q.res==="right").length, W = qs.filter(q=>q.res==="wrong").length, L = qs.length-C-W;
+  const usedS = Math.round((Math.min(S.submittedAt, S.endAt) - S.startedAt)/1000);
+  const fmtT = t => t < 60 ? "under 1 min" : Math.floor(t/60)+" min"+(t%60 && t < 600 ? " "+(t%60)+" s" : "");
+  $("rsTiles").innerHTML = [["Score", (C-0.25*W).toFixed(2)+" / "+qs.length], ["Right · wrong · left", C+" · "+W+" · "+L],
+    ["Accuracy", (C+W? Math.round(100*C/(C+W)) : 0)+"%"], ["Time taken", fmtT(usedS)+" of "+MOCK.durationMin+" min"]].map(x=>"<div><span>"+x[0]+"</span><b>"+x[1]+"</b></div>").join("");
+  let rows = '<tr><th>Section</th><th>Score</th><th class="rwl">Right</th><th class="rwl">Wrong</th><th class="rwl">Left</th><th>Time spent</th></tr>';
+  MOCK.sections.forEach(s => { const q = qs.filter(x=>x.it.section===s.id); if (!q.length) return; const c=q.filter(x=>x.res==="right").length, w=q.filter(x=>x.res==="wrong").length;
+    rows += '<tr><td style="text-align:left">'+s.name+'</td><td>'+(c-0.25*w).toFixed(2)+' / '+q.length+'</td><td class="rwl">'+c+'</td><td class="rwl">'+w+'</td><td class="rwl">'+(q.length-c-w)+'</td><td>'+fmtT(q.reduce((t,x)=>t+x.secs,0))+'</td></tr>'; });
+  $("rsSec").innerHTML = rows; $("rsSec").classList.toggle("hidden", MOCK.sections.filter(s=>qs.some(x=>x.it.section===s.id)).length < 2);
+  if (!RSF_SET){ RSF = W ? "wrong" : (L ? "left" : "all"); RSF_SET = true; }
+  const fmtX = t => String(t).replace(/^(Check|Trap|Time check):/gm, "<b>$1:</b>");
+  const mm = s => s>=60 ? Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s" : s+"s";
+  const list = () => { let cur=null, shown=new Set(), h="";
+    qs.filter(q => RSF==="all" || q.res===RSF).forEach(q => {
+      if (q.it.section!==cur){ cur=q.it.section; h += '<div class="rs-sec">'+esc2((MOCK.sections.find(s=>s.id===cur)||{}).name||cur)+'</div>'; }
+      const pid = q.it.passageId; if (pid && !shown.has(pid) && P.passages[pid]){ shown.add(pid); const ps=P.passages[pid]; h += '<div class="rq-p"><b>'+esc2(ps.title||"Passage")+'</b>\n'+ps.text+'</div>'; }
+      h += '<div class="rq'+(q.res==="left"?" hide-ans":"")+'"'+(q.res!=="right"?' data-qid="'+q.it.id+'"':'')+'><div class="rq-h"><span class="q">Q'+q.n+'</span><span>'+esc2(K.topic[q.it.id]||"")+'</span><span>· '+mm(q.secs)+'</span><span class="r r-'+q.res+'">'+({right:"Right",wrong:"Wrong",left:"Left"})[q.res]+'</span></div>'
+        + '<div class="rq-t">'+q.it.text+'</div>'
+        + q.it.options.map((o,k)=>'<div class="rq-o'+(k===q.k?" key":"")+(k===q.a&&k!==q.k?" bad":"")+'">'+(k+1)+'. '+o+(k===q.k?'<small style="color:var(--green)">Correct answer</small>':'')+(k===q.a&&k!==q.k?'<small style="color:var(--red)">Your answer</small>':'')+(k===q.a&&k===q.k?'<small style="color:var(--green)">Your answer ✓</small>':'')+'</div>').join("")
+        + (q.res==="left"?'<button class="btn reveal" data-reveal="1">Try it, then show the answer</button>':'')
+        + '<div class="rq-s"><span class="lbl">Solution · answer '+(q.k+1)+'</span>\n'+fmtX(K.expl[q.it.id]||"")+'</div></div>'; });
+    $("rsList").innerHTML = h || '<p style="color:#555">Nothing here.</p>'; rvtObserve(); };
+  $("rsF").innerHTML = [["all","All"],["wrong","Wrong"],["left","Left"],["right","Right"]].map(f=>'<button data-f="'+f[0]+'" class="'+(RSF===f[0]?"on":"")+'">'+f[1]+' ('+(f[0]==="all"?qs.length:qs.filter(q=>q.res===f[0]).length)+')</button>').join("");
+  $("rsF").querySelectorAll("button").forEach(b => b.onclick = () => { RSF=b.dataset.f; $("rsF").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); list(); });
+  $("rsList").onclick = e => { const b = e.target.closest("[data-reveal]"); if (b){ b.closest(".rq").classList.remove("hide-ans"); b.remove(); } };
+  rvtStart(); list(); $("rsBox").classList.remove("hidden"); document.body.classList.add("rs-on"); document.body.classList.remove("noselect");
+}
+/* ---------- reading on the results screen counts like the portal's feedback page (REV-<test> on the results server) ---------- */
+/* server cool-off (30 Nov: Drive refused every save; retrying every 15 s kept the quota exhausted).
+   Shared with the portal through localStorage (same site). A refused save holds all saves 10 min, doubling to 60. */
+const HOLD="atelier:srvHold";
+function srvHeld(){ try{ const h=JSON.parse(localStorage.getItem(HOLD)||"null"); return !!(h&&h.until>Date.now()); }catch(e){ return false; } }
+function srvFail(){ try{ const base=(typeof MOCK!=="undefined"&&MOCK&&MOCK.holdMs)||600000, h=JSON.parse(localStorage.getItem(HOLD)||"null")||{}; const ms=Math.min(h.ms?h.ms*2:base, base*6);
+  localStorage.setItem(HOLD,JSON.stringify({until:Date.now()+ms,ms})); }catch(e){} }
+function srvOk(){ try{ localStorage.removeItem(HOLD); }catch(e){} }
+function postJSON(url,m){ return fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(m),keepalive:true})
+  .then(r=>r.json().catch(()=>null)).then(j=>{ if(j&&j.ok){ srvOk(); return true; } srvFail(); return false; }); }   // network errors reject: no hold
+const RVT={st:null,vis:new Set(),obs:null,tick:null,dirty:false};
+function rvtId(){ return "REV-"+MOCK.mockId.replace(/^MFM-/,""); }
+async function rvtGet(){ try { const u=MOCK.endpoint+(MOCK.endpoint.includes("?")?"&":"?")+"action=attempt&mockId="+encodeURIComponent(rvtId())+"&key="+encodeURIComponent(MOCK.syncKey||"");
+  const j=await Promise.race([fetch(u).then(r=>r.json()), new Promise(r=>setTimeout(()=>r(null),5000))]); return (j&&j.attempt&&j.attempt.snapshot&&j.attempt.snapshot.trk)||null; } catch(e){ return null; } }
+function rvtMerge(a,b){ if(!b) return a; const o=Object.assign({},b,a,{secs:Math.max(a.secs||0,b.secs||0),first:Math.min(a.first||Infinity,b.first||Infinity),last:Math.max(a.last||0,b.last||0),sessions:Math.max(a.sessions||0,b.sessions||0),q:Object.assign({},b.q||{})});
+  Object.keys(a.q||{}).forEach(k=>{ const v=a.q[k], w=o.q[k]||{}; o.q[k]=Object.assign({},w,v,{secs:Math.max(v.secs||0,w.secs||0)}); ["got","unclear","try","ut"].forEach(f=>{ if(w[f]!=null&&v[f]==null) o.q[k][f]=w[f]; }); }); return o; }
+async function rvtPush(){ if(!MOCK.endpoint||!RVT.st||!RVT.dirty||srvHeld()) return; RVT.dirty=false; RVT.st=rvtMerge(RVT.st, await rvtGet());
+  const m={kind:"snapshot",mockId:rvtId(),candidate:MOCK.candidate,attemptId:"review",rev:Date.now(),sentAt:Date.now(),key:MOCK.syncKey||"",data:{startedAt:RVT.st.first,trk:RVT.st}};
+  postJSON(MOCK.endpoint,m).then(ok=>{ if(!ok) RVT.dirty=true; }).catch(()=>{ RVT.dirty=true; }); }
+function rvtStart(){ if(!MOCK.endpoint||RVT.st) return; const t0=Date.now(); RVT.st={secs:0,sessions:1,first:t0,last:t0,q:{}};
+  RVT.obs=new IntersectionObserver(es=>es.forEach(e=>{ const q=e.target.dataset.qid; if(e.isIntersecting&&e.intersectionRect.height>=0.5*Math.min(e.boundingClientRect.height,innerHeight)) RVT.vis.add(q); else RVT.vis.delete(q); }),{threshold:[0,.25,.5,.75,1]});
+  RVT.tick=setInterval(()=>{ if(document.visibilityState!=="visible") return; RVT.st.secs+=5; RVT.st.last=Date.now();
+    RVT.vis.forEach(q=>{ const el=document.querySelector('.rq[data-qid="'+q+'"]'); if(el&&el.classList.contains("hide-ans")) return; const r=RVT.st.q[q]=RVT.st.q[q]||{secs:0}; r.secs=(r.secs||0)+5; }); RVT.dirty=true; },5000);
+  setInterval(rvtPush,300000); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") rvtPush(); }); addEventListener("pagehide",rvtPush); }
+function rvtObserve(){ if(!RVT.obs) return; RVT.obs.disconnect(); RVT.vis.clear(); document.querySelectorAll('.rq[data-qid]').forEach(el=>RVT.obs.observe(el)); }
+function showDone(first){
+  show("scrDone"); $("timerBox").classList.add("hidden");
+  const why = {manual:"You submitted the test.", timeout:"Time is over. Your test was submitted automatically.", timeout_closed:"The test time ran out while the test was closed. Your saved responses were submitted automatically."};
+  $("dWhy").textContent = (why[S.submitReason]||"") + " Submitted at " + new Date(S.submittedAt).toLocaleString() + ".";
+  let rows='<tr><th>Section</th><th>Answered (incl. answered &amp; marked)</th><th>Not answered</th></tr>';
+  MOCK.sections.forEach(s => { const ids=(S.results.order||[]).filter(id => (MOCK.secOf||{})[id]===s.id); let a=0; ids.forEach(id=>{ if (S.ans[id]!=null) a++; }); rows+='<tr><td style="text-align:left">'+s.name+'</td><td>'+a+'</td><td>'+(ids.length-a)+'</td></tr>'; });
+  $("dSum").innerHTML = rows;
+  $("codeOut").value = S.resultsCode || "";
+  upStatus();
+  if (MOCK.practice){ $("practiceBox").classList.remove("hidden"); $("retakeBtn").onclick = () => { if (!confirm("Start this practice test again? Your answers above will be cleared.")) return; try { localStorage.removeItem(KEY); } catch(e){} location.reload(); }; }
+  $("rsMockNote").classList.toggle("hidden", !!(MOCK.light || MOCK.practice));
+  if (first && !MOCK.practice) downloadResults();
+  showResults();
+}
+$("dlBtn").onclick = downloadResults;
+$("copyBtn").onclick = async () => {
+  const t=$("codeOut"); try { await navigator.clipboard.writeText(t.value); toast("Results code copied."); }
+  catch(e){ document.body.classList.remove("noselect"); t.focus(); t.select(); try{ document.execCommand("copy"); toast("Results code copied."); }catch(_){ toast("Select the code and copy it manually."); } }
+};
+
+/* ---------- server sync (optional; everything works without it) ---------- */
+const OUTBOX = "mfm:outbox";
+function outboxLoad(){ try { return JSON.parse(localStorage.getItem(OUTBOX)||"[]"); } catch(e){ return []; } }
+function outboxSave(a){ try { localStorage.setItem(OUTBOX, JSON.stringify(a)); } catch(e){} }
+function snapshotOf(){ const c = Object.assign({}, S); delete c.code; delete c.resultsCode; return c; }
+function upload(kind, body){
+  if (!MOCK.endpoint || !S) return;
+  const msg = {kind, mockId:MOCK.mockId, candidate:MOCK.candidate, attemptId:S.attemptId, rev:S.rev||0, sentAt:now(), key:MOCK.syncKey||"", data:body};
+  let box = outboxLoad();
+  if (kind==="snapshot") box = box.filter(m => !(m.kind==="snapshot" && m.attemptId===S.attemptId)); // only latest snapshot matters
+  box.push(msg); outboxSave(box); flush();
+}
+let flushing = false;
+async function flush(){
+  if (!MOCK.endpoint || flushing || srvHeld()) return;
+  flushing = true;
+  try {
+    let box = outboxLoad();
+    while (box.length){
+      const m = box[0];
+      let ok = false;
+      try {
+        const r = await fetch(MOCK.endpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(m)});
+        const j = await r.json().catch(()=>null); ok = !!(j && j.ok);
+        if (ok) srvOk(); else srvFail();                    // the server answered but refused: hold
+      } catch(e){ ok = false; }                              // offline: keep retrying, no hold
+      if (!ok) break;
+      box = outboxLoad(); box = box.filter(x => !(x.kind===m.kind && x.attemptId===m.attemptId && x.sentAt===m.sentAt)); outboxSave(box);
+      if (m.kind==="final" && S && S.attemptId===m.attemptId){ S.uploaded = true; persist(); upStatus(); }
+      if (S && !S.submitted){ S.lastSyncAt = now(); }
+    }
+  } finally { flushing = false; upStatus(); }
+}
+function upStatus(){
+  const box = $("upStatus"); if (!box || !MOCK.endpoint || !S || !S.submitted) return;
+  box.classList.remove("hidden");
+  if (S.uploaded){ box.className="warnbar ok"; box.textContent="Results uploaded to your mentor ✓"; }
+  else { box.className="dangerbar"; box.textContent = navigator.onLine ? "Uploading results… If this message stays, send the downloaded file or the results code." : "You are offline. Results will upload automatically when the internet is back — keep this page open, or send the downloaded file / results code."; }
+}
+window.addEventListener("online", flush);
+setInterval(flush, MOCK && MOCK.flushMs || 15000);
+let snapT = 0;
+function snap(force){
+  if (!MOCK.endpoint || !S || S.submitted || !S.startedAt) return;
+  const gap = MOCK.snapMs || 300000;
+  if (!force && now()-snapT < gap){ clearTimeout(snap.h); snap.h = setTimeout(()=>snap(true), gap-(now()-snapT)); return; }
+  snapT = now(); upload("snapshot", snapshotOf());
+}
+async function serverAttempt(){
+  // ask the server whether this mock already has an attempt; returns {ok, attempt:{snapshot|results}} or null if unreachable
+  if (!MOCK.endpoint) return null;
+  try {
+    const u = MOCK.endpoint + (MOCK.endpoint.includes("?")?"&":"?") + "action=attempt&mockId=" + encodeURIComponent(MOCK.mockId) + "&key=" + encodeURIComponent(MOCK.syncKey||"");
+    const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 12000);
+    const r = await fetch(u, {signal:ctl.signal}); clearTimeout(to);
+    const j = await r.json(); return j && j.ok ? j : null;
+  } catch(e){ return null; }
+}
+
+/* ---------- boot ---------- */
+async function adoptServer(a, code){
+  // a = {results} or {snapshot}; returns true if it took over the flow
+  if (a.results){
+    S = {v:1, mockId:MOCK.mockId, attemptId:a.results.attemptId, code, submitted:true, submitReason:a.results.submitReason, submittedAt:a.results.submittedAt,
+         startedAt:a.results.startedAt, endAt:a.results.endAt, ans:a.results.answers, st:a.results.status, tq:a.results.timePerQ, events:a.results.events||[],
+         proctor:a.results.proctor||{}, results:a.results, uploaded:true, restoredFrom:"server"};
+    S.resultsCode = await gzipB64(JSON.stringify(a.results)); persist(); showDone(false); return true;
+  }
+  if (a.snapshot && a.snapshot.startedAt){
+    S = Object.assign({}, a.snapshot, {code, restoredFrom:"server"});
+    S.events = S.events||[]; ev("restored_from_server"); persist();
+    return await resumeFlow();
+  }
+  return false;
+}
+async function resumeFlow(){
+  if (!P){ try { P = await decryptPaper(S.code); } catch(e){ show("scrBlocked"); $("blockedMsg").textContent="Saved session could not be reopened."; return true; } }
+  order = P.items.map((_,i)=>i);
+  if (now() >= S.endAt){ S.cur = S.cur||0; ev("resume_after_timeout"); await finalize("timeout_closed"); return true; }
+  show("scrResume"); $("rLeft").textContent = fmt(S.endAt-now());
+  clearInterval(resumeFlow.h); resumeFlow.h = setInterval(()=>{ if (!$("scrResume").classList.contains("hidden")) $("rLeft").textContent = fmt(S.endAt-now()); }, 1000);
+  $("resumeBtn").disabled = false;
+  $("resumeBtn").onclick = async () => { $("resumeBtn").disabled=true; await startMedia(); startExam(false); };
+  return true;
+}
+async function beginNew(code){
+  S = { v:1, mockId:MOCK.mockId, attemptId:uuid(), code:normCode(code), startedAt:0, endAt:0, cur:0, ans:{}, st:{}, tq:{}, events:[], resumes:0,
+        proctor:Object.assign({camera:"unknown", mic:"unknown", fsExits:0, tabSwitches:0, blurs:0}, startMedia.pre||{}), submitted:false };
+}
+async function onCode(){
+  const code = $("codeIn").value; $("codeErr").classList.add("hidden"); $("codeBtn").disabled = true; $("codeWait").classList.remove("hidden");
+  try { P = await decryptPaper(code); }
+  catch(e){ $("codeWait").classList.add("hidden"); $("codeErr").textContent = "Invalid start code. Please check and try again."; $("codeErr").classList.remove("hidden"); $("codeBtn").disabled=false; return; }
+  const srv = await serverAttempt();
+  $("codeWait").classList.add("hidden");
+  if (srv && srv.attempt && await adoptServer(srv.attempt, normCode(code))) return;
+  await beginNew(code);
+  if (MOCK.endpoint) S.proctor.lockCheck = srv ? "ok" : "unreachable";
+  show("scrIns");
+  $("iDur").textContent = MOCK.durationMin; $("iTotal").textContent = P.items.length;
+  $("iSecs").innerHTML = '<tr><th>Section</th><th>Part</th><th>Questions</th></tr>' + MOCK.sections.map(s=>'<tr><td style="text-align:left">'+s.name+'</td><td>'+(s.part||"")+'</td><td>'+P.items.filter(i=>i.section===s.id).length+'</td></tr>').join("");
+  await startMedia();
+}
+function startExam(fresh){
+  order = P.items.map((_,i)=>i);
+  if (fresh){
+    S.startedAt = now(); S.endAt = S.startedAt + MOCK.durationMin*60*1000;
+    P.items.forEach(it => S.st[it.id] = STATUS.NV);
+    ev("start");
+    if (!persist()){ $("saveBanner").classList.remove("hidden"); }
+    upload("start", snapshotOf());
+  } else { S.resumes = (S.resumes||0)+1; ev("resume"); persist(); upload("resume", {at:now()}); }
+  enterFS();
+  show("exam"); lastTick = now();
+  const id = item(S.cur).id; if (S.st[id]===STATUS.NV) S.st[id]=STATUS.NA;
+  render(); startTimer();
+  snap(true);
+}
+$("codeBtn").onclick = onCode;
+$("codeIn").addEventListener("keydown", e => { if (e.key==="Enter") onCode(); });
+$("agree").onchange = () => { $("beginBtn").disabled = !$("agree").checked; };
+$("beginBtn").onclick = () => { $("beginBtn").disabled = true; startExam(true); };
+$("bSaveNext").onclick = () => act("saveNext");
+$("bSaveMark").onclick = () => act("saveMark");
+$("bMarkNext").onclick = () => act("markNext");
+$("bClear").onclick = () => act("clear");
+$("bBack").onclick = () => go(S.cur-1, "back");
+$("bNext").onclick = () => go(S.cur+1, "next");
+$("bSubmit").onclick = submitDialog;
+
+async function boot(){
+  if (!MOCK){ show("scrBlocked"); $("blockedMsg").textContent="No question paper is loaded in this file."; return; }
+  $("hName").textContent = MOCK.candidate || "Candidate"; $("hExam").textContent = MOCK.title; $("lMock").textContent = MOCK.title; $("rMock").textContent = MOCK.title;
+  if (!window.crypto || !crypto.subtle){ show("scrBlocked"); $("blockedMsg").textContent="This browser does not support secure decryption."; return; }
+  if (!storageWorks()){ show("scrBlocked"); $("blockedMsg").textContent="This browser cannot save your responses (storage is blocked or full). Starting the test here would risk losing your answers."; return; }
+  const saved = load();
+  if (saved && saved.mockId === MOCK.mockId && (saved.submitted || saved.startedAt)){
+    S = saved;
+    if (S.submitted){ showDone(false); flush(); return; }
+    if (MOCK.endpoint){
+      const srv = await serverAttempt();
+      const a = srv && srv.attempt;
+      if (a && a.results){ await adoptServer(a, S.code); return; }
+      if (a && a.snapshot && a.snapshot.attemptId === S.attemptId && (a.snapshot.rev||0) > (S.rev||0)){ await adoptServer(a, S.code); return; }
+      if (a && a.snapshot && a.snapshot.attemptId !== S.attemptId && a.snapshot.startedAt < S.startedAt){ await adoptServer(a, S.code); return; }
+    }
+    await resumeFlow(); flush(); return;
+  }
+  if (MOCK.light){ $("insCam").textContent = (MOCK.lightName||"Practice set")+": no camera or microphone, and full screen is optional. The timer runs just like the real test."; $("insCam2").textContent = (MOCK.lightName||"Practice set")+": nothing is recorded except your answers and time."; }
+  if (MOCK.autoCode){ $("codeIn").value = MOCK.autoCode; flush(); onCode(); return; }   // practice sets: no start code
+  show("scrLogin"); setTimeout(()=>$("codeIn").focus(), 50); flush();
+}
+if (MOCK && MOCK.swPath && "serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:"){
+  navigator.serviceWorker.register(MOCK.swPath).then(() => navigator.serviceWorker.ready)
+    .then(() => caches.open("mfm-v1")).then(c => c.add(location.pathname)).catch(()=>{});
+}
+boot();
+</script>
+</body>
+</html>
